@@ -1,19 +1,20 @@
 # Cloudflare Pages project config (used by `wrangler pages dev` locally and by deploys).
 # Everything here fits Cloudflare's free plan.
-name = "photography-portfolio"
+name = "shreeji-studio"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-11-01"
 
 # Admin content database (Cloudflare D1, SQLite).
-# Create it once with:  npx wrangler d1 create photography-content
-# then paste the printed database_id below. Locally, wrangler uses an on-disk SQLite copy.
+# Locally, wrangler uses an on-disk SQLite copy (preview_database_id keeps the local data separate).
 [[d1_databases]]
 binding = "DB"
-database_name = "photography-content"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_name = "shreeji-content"
+database_id = "d18cd7bf-7704-4804-81e1-194b708307dd"
+preview_database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
-# Photo uploads (Cloudflare R2). Create once with:  npx wrangler r2 bucket create photography-media
+# Photo uploads (Cloudflare R2). Locally, photos live in the "photography-media" preview bucket.
 [[r2_buckets]]
 binding = "MEDIA"
-bucket_name = "photography-media"
+bucket_name = "shreeji-media"
+preview_bucket_name = "photography-media"
