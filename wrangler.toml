@@ -1,6 +1,6 @@
 # Cloudflare Pages project config (used by `wrangler pages dev` locally and by deploys).
 # Everything here fits Cloudflare's free plan.
-name = "shreeji-studio"
+name = "shreejistudio"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-11-01"
 
