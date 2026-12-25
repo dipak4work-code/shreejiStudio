@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import StoriesStrip from '../components/home/StoriesStrip.astro';
+import ServicesPreview from '../components/home/ServicesPreview.astro';
+import Reels from '../components/home/Reels.astro';
+import Testimonials from '../components/home/Testimonials.astro';
+import CtaBand from '../components/home/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { getHome, getStories, getServices, getReels, getTestimonials } from '../lib/content';
+import { getSettings } from '../lib/settings';
+import { heroSources, HERO_SIZES } from '../lib/hero';
+import { websiteLd } from '../lib/seo';
+
+const [home, s, stories, services, reels, testimonials] = await Promise.all([
+  getHome(),
+  getSettings(),
+  getStories({ featured: true }),
+  getServices(),
+  getReels(4),
+  getTestimonials(),
+]);
+const lcp = await heroSources(home.heroImages[0].src);
+---
+
+<BaseLayout overlayHeader footerCta={false} og="home" ogAlt={home.heroImages[0].alt} jsonLd={[websiteLd(s, Astro.site)]}>
+  <!-- Preload the LCP hero image (same AVIF URLs the <picture> uses). -->
+  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={lcp.avif} imagesizes={HERO_SIZES} fetchpriority="high" />
+
+  <Hero eyebrow={home.heroEyebrow} headline={home.heroHeadline} images={home.heroImages} />
+
+  <section class="container-wide pt-section" aria-labelledby="intro-title">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <p class="eyebrow lg:col-span-3 lg:pt-3">{s.city} · {s.region}</p>
+      <div class="lg:col-span-9">
+        <h2 id="intro-title" class="max-w-[24ch] text-h2">{home.introHeading}</h2>
+        <p class="mt-8 max-w-prose text-lg text-muted">{home.intro}</p>
+        <a href="/about/" class="mt-8 inline-flex items-center gap-2 text-sm font-medium">
+          <span class="link-underline">About the photographer</span> <Icon name="arrowRight" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <StoriesStrip title={home.storiesHeading} stories={stories} />
+  <ServicesPreview title={home.servicesHeading} services={services} />
+  <Reels title={home.reelsHeading} reels={reels} instagram={s.social.instagram} />
+  <Testimonials title={home.testimonialsHeading} items={testimonials} />
+  <CtaBand heading={home.ctaHeading} text={home.ctaText} button={home.ctaButton} image={home.ctaImage} />
+</BaseLayout>

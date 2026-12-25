@@ -1,0 +1,31 @@
+---
+// Studio admin: a single-page app over /api/admin (Cloudflare Pages Functions + D1 + R2).
+// In production, protect /admin* and /api/admin* with Cloudflare Access (see README).
+import '../../styles/global.css';
+import { Font } from 'astro:assets';
+import AdminApp from '../../admin/App';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Studio admin</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (() => {
+        let s = null;
+        try { s = localStorage.getItem('theme'); } catch {}
+        document.documentElement.dataset.theme = s || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      })();
+    </script>
+    <Font cssVariable="--font-fraunces" />
+    <Font cssVariable="--font-inter" preload />
+  </head>
+  <body class="min-h-dvh">
+    <AdminApp client:only="react" />
+    <noscript><p style="padding:2rem">The admin needs JavaScript.</p></noscript>
+  </body>
+</html>

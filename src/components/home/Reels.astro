@@ -1,0 +1,73 @@
+---
+/**
+ * "Latest reels" — reads src/data/reels.json (written by the reels automation
+ * service). Cards link out to the Instagram/Facebook post; nothing is embedded,
+ * so there is no third-party JS or cookies.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Icon from '../Icon.astro';
+import SectionHeading from '../SectionHeading.astro';
+
+interface Props { title: string; reels: CollectionEntry<'reels'>[]; instagram?: string }
+const { title, reels, instagram } = Astro.props;
+const platformLabel = { instagram: 'Instagram', facebook: 'Facebook' } as const;
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+---
+
+{reels.length > 0 && (
+  <section class="bg-surface py-section" aria-labelledby="reels-title">
+    <div class="container-wide">
+      <SectionHeading id="reels-title" eyebrow="In motion" title={title}>
+        {instagram && (
+          <a href={instagram} class="btn btn-ghost" target="_blank" rel="noopener me">
+            <Icon name="instagram" size={18} /> Follow on Instagram
+          </a>
+        )}
+      </SectionHeading>
+
+      <ul class="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        {reels.map((reel) => (
+          <li>
+            <a
+              href={reel.data.permalink}
+              target="_blank"
+              rel="noopener"
+              class="reel group relative block aspect-[9/16] overflow-hidden bg-line"
+            >
+              <img
+                src={reel.data.thumbnail}
+                alt=""
+                width="360"
+                height="640"
+                loading="lazy"
+                decoding="async"
+                class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-gallery)] group-hover:scale-[1.04]"
+              />
+              <span class="reel-scrim absolute inset-0" aria-hidden="true"></span>
+              <!-- The visible text forms the link's accessible name (WCAG 2.5.3 Label in Name). -->
+              <span class="absolute left-3 top-3 flex items-center gap-1.5 text-xs font-medium text-white">
+                <Icon name={reel.data.platform} size={16} /> {platformLabel[reel.data.platform]}<span class="sr-only">:</span>
+              </span>
+              <span class="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[#111] transition-transform group-hover:scale-110" aria-hidden="true">
+                <Icon name="play" size={22} />
+              </span>
+              <span class="absolute inset-x-3 bottom-3 text-white">
+                <span class="line-clamp-2 block text-sm leading-snug">{reel.data.caption}</span>
+                <span class="mt-1 block text-xs text-white/80"><time datetime={reel.data.publishedAt.toISOString()}>{fmt.format(reel.data.publishedAt)}</time></span>
+              </span>
+              <span class="sr-only"> — watch reel (opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .reel-scrim {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.6) 28%, rgb(0 0 0 / 0) 55%),
+      linear-gradient(to bottom, rgb(0 0 0 / 0.76), rgb(0 0 0 / 0.4) 16%, rgb(0 0 0 / 0) 30%);
+  }
+  .reel :global(.top-3), .reel .line-clamp-2 { text-shadow: 0 1px 8px rgb(0 0 0 / 0.6); }
+</style>

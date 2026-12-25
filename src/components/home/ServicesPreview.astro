@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Photo from '../Photo.astro';
+import Icon from '../Icon.astro';
+import SectionHeading from '../SectionHeading.astro';
+
+interface Props { title: string; services: CollectionEntry<'services'>[] }
+const { title, services } = Astro.props;
+---
+
+<section class="container-wide py-section" aria-labelledby="services-title">
+  <SectionHeading id="services-title" eyebrow="Services" title={title}>
+    <a href="/services/" class="link-underline text-sm">Services and pricing</a>
+  </SectionHeading>
+
+  <ul class="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-3">
+    {services.map((s) => (
+      <li class="reveal">
+        <a href={`/services/#${s.id}`} class="group block">
+          <Photo
+            src={s.data.image.src}
+            alt={s.data.image.alt}
+            aspect="4 / 5"
+            widths={[360, 540, 720, 960]}
+            sizes="(min-width: 768px) 30vw, 92vw"
+            imgClass="transition-transform duration-700 ease-[var(--ease-gallery)] group-hover:scale-[1.03]"
+          />
+          <div class="mt-6 flex items-baseline justify-between gap-4">
+            <h3 class="text-h3">{s.data.title}</h3>
+            <p class="text-sm text-muted">From {s.data.priceFrom}</p>
+          </div>
+          <p class="mt-3 text-muted">{s.data.summary}</p>
+          <span class="mt-4 inline-flex items-center gap-2 text-sm font-medium">
+            Packages <Icon name="arrowRight" size={16} class="transition-transform group-hover:translate-x-1" />
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,0 +1,142 @@
+---
+/**
+ * Enquiry form (W3). Works without JS (posts to /api/enquiry and redirects);
+ * with JS it validates inline, submits in place and shows a success state.
+ */
+import Icon from './Icon.astro';
+import { SHOOT_TYPES, LIMITS } from '../lib/enquiry';
+import { getSettings } from '../lib/settings';
+
+const s = await getSettings();
+// Cloudflare's always-pass test key is used until a real key is configured.
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<div class="enquiry" id="enquiry">
+  <form action="/api/enquiry" method="post" novalidate data-enquiry data-sitekey={siteKey} aria-labelledby="enquiry-title">
+    <h2 id="enquiry-title" class="text-h3">Check your date</h2>
+    <p class="mt-2 text-sm text-muted">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+
+    <div class="mt-6 rounded-sm border border-accent p-5" data-summary role="alert" tabindex="-1" hidden>
+      <h3 class="font-sans text-base font-semibold tracking-normal" data-summary-title>Please check the highlighted fields</h3>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-sm" data-summary-list></ul>
+    </div>
+
+    <div class="mt-8 grid gap-6 sm:grid-cols-2">
+      <div class="field sm:col-span-2">
+        <label for="f-name">Your name <span aria-hidden="true">*</span></label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required minlength={LIMITS.name[0]} maxlength={LIMITS.name[1]} aria-describedby="f-name-error" />
+        <p class="field-error" id="f-name-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="f-email">Email <span aria-hidden="true">*</span></label>
+        <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength={LIMITS.email[1]} aria-describedby="f-email-error" />
+        <p class="field-error" id="f-email-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="f-phone">Phone <span class="font-normal text-muted">(optional)</span></label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" aria-describedby="f-phone-hint f-phone-error" />
+        <p class="field-hint" id="f-phone-hint">Handy if you’d like a call back.</p>
+        <p class="field-error" id="f-phone-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="f-type">What would you like photographed? <span aria-hidden="true">*</span></label>
+        <div class="select-wrap">
+          <select id="f-type" name="shootType" required aria-describedby="f-type-error">
+            <option value="">Choose one</option>
+            {Object.entries(SHOOT_TYPES).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+          <Icon name="chevronDown" size={18} class="select-icon" />
+        </div>
+        <p class="field-error" id="f-type-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="f-date">Date <span class="font-normal text-muted">(if you know it)</span></label>
+        <input id="f-date" name="date" type="date" min={today} aria-describedby="f-date-error" />
+        <p class="field-error" id="f-date-error" hidden></p>
+      </div>
+
+      <div class="field sm:col-span-2">
+        <label for="f-message">Tell me about your plans <span aria-hidden="true">*</span></label>
+        <textarea id="f-message" name="message" rows="6" required minlength={LIMITS.message[0]} maxlength={LIMITS.message[1]} aria-describedby="f-message-hint f-message-error"></textarea>
+        <p class="field-hint" id="f-message-hint">The location, rough timings, number of guests — whatever you know so far.</p>
+        <p class="field-error" id="f-message-error" hidden></p>
+      </div>
+    </div>
+
+    <!-- Spam traps: invisible to people, tempting to bots. -->
+    <div class="hp" aria-hidden="true">
+      <label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <input type="hidden" name="t" value="" data-started />
+
+    <div class="mt-8">
+      <div data-turnstile class="min-h-[65px]"></div>
+      <p class="field-error" id="f-turnstile-error" data-turnstile-error hidden></p>
+      <noscript>
+        <p class="mt-2 text-sm text-muted">The spam check needs JavaScript. If it’s turned off, please email <a class="underline" href={`mailto:${s.email}`}>{s.email}</a> instead.</p>
+      </noscript>
+    </div>
+
+    <p class="field-error mt-4" data-form-error role="alert" hidden></p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+      <button type="submit" class="btn btn-primary" data-submit>
+        <span data-submit-label>Send enquiry</span>
+        <Icon name="arrowRight" size={18} />
+      </button>
+      <p class="max-w-sm text-xs text-muted">Your details are only used to reply to your enquiry. They’re never shared or added to a mailing list.</p>
+    </div>
+  </form>
+
+  <div data-success hidden tabindex="-1" role="status" class="py-6 outline-none">
+    <p class="eyebrow">Enquiry sent</p>
+    <h2 class="mt-4 text-h2" data-success-title>Thank you.</h2>
+    <p class="mt-6 max-w-prose text-lg text-muted">Your message is on its way. I’ll reply within [24 HOURS] — usually sooner. If it’s urgent, WhatsApp is the quickest way to reach me.</p>
+    <a href="/portfolio/" class="btn btn-ghost mt-8">Browse the portfolio while you wait</a>
+  </div>
+</div>
+
+<style>
+  .field { display: flex; flex-direction: column; gap: 0.45rem; }
+  .field label { font-size: var(--text-sm); font-weight: 500; }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    color: var(--c-fg);
+    background: var(--c-bg);
+    border: 1px solid var(--c-muted);
+    border-radius: 2px;
+    transition: border-color 160ms, box-shadow 160ms;
+  }
+  .field textarea { resize: vertical; min-height: 9rem; }
+  .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--c-fg); }
+  .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 0;
+    border-color: var(--c-accent);
+  }
+  .field [aria-invalid='true'] { border-color: var(--c-accent); box-shadow: inset 3px 0 0 var(--c-accent); }
+  .field-hint { font-size: var(--text-xs); color: var(--c-muted); }
+  .field-error { font-size: var(--text-sm); color: var(--c-accent); font-weight: 500; }
+  .select-wrap { position: relative; }
+  .select-wrap select { appearance: none; padding-right: 2.5rem; }
+  .select-wrap :global(.select-icon) { position: absolute; right: 0.9rem; top: 50%; translate: 0 -50%; pointer-events: none; }
+  .field input[type='date'] { min-height: 3rem; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  [data-submit][aria-busy='true'] { opacity: 0.7; cursor: progress; }
+</style>
+
+<script>
+  import { initEnquiryForm } from '../scripts/enquiry-form';
+  initEnquiryForm();
+</script>

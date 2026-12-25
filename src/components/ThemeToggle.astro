@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+interface Props { class?: string }
+const { class: className = '' } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['theme-toggle inline-grid size-11 place-items-center rounded-full transition-colors hover:bg-ink/8', className]}
+  data-theme-toggle
+  aria-label="Switch colour theme"
+>
+  <Icon name="moon" class="theme-icon-moon" />
+  <Icon name="sun" class="theme-icon-sun" />
+</button>
+
+<script>
+  // The initial theme is set by the inline script in <head> (no flash).
+  // This only handles the click; the choice is remembered per visitor.
+  const root = document.documentElement;
+  const label = () => (root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+    btn.setAttribute('aria-label', label());
+    btn.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+      document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-label', label()));
+    });
+  });
+</script>

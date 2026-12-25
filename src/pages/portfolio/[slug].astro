@@ -1,0 +1,179 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
+import { getStories, categoryLabel, storyTransition, dateFmt } from '../../lib/content';
+import { lightboxSources } from '../../lib/gallery';
+import { getSettings } from '../../lib/settings';
+import { abs, businessId, breadcrumbLd, imageObjectLd } from '../../lib/seo';
+
+export const getStaticPaths = (async () => {
+  const stories = await getStories();
+  return stories.map((story, i) => ({
+    params: { slug: story.id },
+    props: { story, next: stories[(i + 1) % stories.length] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { story, next } = Astro.props;
+const { data } = story;
+const { Content } = await render(story);
+const gallery = await Promise.all(data.gallery.map(async (p) => ({ ...p, lb: await lightboxSources(p.src) })));
+const s = await getSettings();
+const pageUrl = abs(Astro.site, `/portfolio/${story.id}/`);
+const galleryLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ImageGallery',
+  name: data.title,
+  description: data.excerpt,
+  url: pageUrl,
+  dateCreated: data.date.toISOString().slice(0, 10),
+  contentLocation: { '@type': 'Place', name: data.location },
+  author: { '@id': businessId(Astro.site) },
+  image: await Promise.all([data.cover, ...data.gallery].map((p) => imageObjectLd(Astro.site, s, p, pageUrl))),
+};
+const crumbs = breadcrumbLd(Astro.site, [['Home', '/'], ['Portfolio', '/portfolio/'], [data.title, `/portfolio/${story.id}/`]]);
+---
+
+<BaseLayout
+  title={data.seo?.title ?? `${data.title} — ${categoryLabel[data.category]} in ${data.location}`}
+  description={data.seo?.description ?? data.excerpt}
+  og={`portfolio/${story.id}`}
+  ogAlt={data.cover.alt}
+  jsonLd={[galleryLd, crumbs]}
+>
+  <article>
+    <header class="container-wide pt-12 md:pt-20">
+      <nav aria-label="Breadcrumb" class="text-sm text-muted">
+        <ol class="flex flex-wrap items-center gap-2">
+          <li><a href="/portfolio/" class="link-underline">Portfolio</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href={`/portfolio/?cat=${data.category}`} class="link-underline">{categoryLabel[data.category]}</a></li>
+        </ol>
+      </nav>
+      <h1 class="mt-6 max-w-[18ch] text-h1">{data.title}</h1>
+      <dl class="mt-8 flex flex-wrap gap-x-10 gap-y-3 text-sm">
+        <div><dt class="eyebrow">Where</dt><dd class="mt-1">{data.location}</dd></div>
+        <div><dt class="eyebrow">When</dt><dd class="mt-1"><time datetime={data.date.toISOString().slice(0, 10)}>{dateFmt.format(data.date)}</time></dd></div>
+        <div><dt class="eyebrow">Type</dt><dd class="mt-1">{categoryLabel[data.category]}</dd></div>
+        <div><dt class="eyebrow">Photographs</dt><dd class="mt-1">{data.gallery.length}</dd></div>
+      </dl>
+    </header>
+
+    <div class="container-wide mt-12 md:mt-16">
+      <Photo
+        src={data.cover.src}
+        alt={data.cover.alt}
+        aspect="3 / 2"
+        sizes="(min-width: 1600px) 1520px, 96vw"
+        widths={[640, 960, 1280, 1600, 2000]}
+        priority
+        transitionName={storyTransition(story.id)}
+      />
+    </div>
+
+    <div class="container-wide mt-16 grid gap-10 md:mt-24 lg:grid-cols-12">
+      <p class="font-display text-h3 lg:col-span-5">{data.excerpt}</p>
+      <div class="prose lg:col-span-6 lg:col-start-7">
+        <Content />
+      </div>
+    </div>
+
+    <section class="container-wide mt-section" aria-labelledby="gallery-title">
+      <h2 id="gallery-title" class="eyebrow">Gallery · {gallery.length} photographs</h2>
+      <ul class="jg mt-8" data-gallery>
+        {gallery.map((p, i) => (
+          <li class="jg-item" style={`--ar:${(p.src.width / p.src.height).toFixed(4)}`}>
+            <a
+              href={p.lb.href}
+              id={`photo-${i + 1}`}
+              class="block"
+              data-lb
+              data-avif={p.lb.avif}
+              data-webp={p.lb.webp}
+              data-w={p.lb.width}
+              data-h={p.lb.height}
+              data-caption={p.caption ?? ''}
+            >
+              <Photo src={p.src} alt={p.alt} widths={[360, 540, 720, 960, 1280]} sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw" cursor />
+              <span class="sr-only">Open in photo viewer</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <nav class="container-wide mt-section" aria-label="Next story">
+      <a href={`/portfolio/${next.id}/`} class="group grid items-center gap-8 border-t border-line pt-12 md:grid-cols-12">
+        <div class="md:col-span-7">
+          <p class="eyebrow">Next story</p>
+          <p class="mt-4 flex items-center gap-4 font-display text-h2">
+            {next.data.title}
+            <Icon name="arrowRight" size={36} strokeWidth={1} class="shrink-0 transition-transform group-hover:translate-x-2" />
+          </p>
+        </div>
+        <Photo
+          src={next.data.cover.src}
+          alt=""
+          aspect="3 / 2"
+          widths={[360, 540, 720, 960]}
+          sizes="(min-width: 768px) 38vw, 92vw"
+          class="md:col-span-5"
+          imgClass="transition-transform duration-700 ease-[var(--ease-gallery)] group-hover:scale-[1.03]"
+        />
+      </a>
+    </nav>
+  </article>
+
+  <script>
+    // The lightbox (≈5 KB) is fetched only when someone opens a photo,
+    // or arrives on a shared #photo-N link.
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-lb]')];
+    let mod: Promise<typeof import('../../scripts/lightbox')> | undefined;
+    const open = async (index: number, trigger?: HTMLElement) => {
+      mod ??= import('../../scripts/lightbox');
+      (await mod).openLightbox(links, index, { title: document.title, trigger });
+    };
+    links.forEach((a, i) =>
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        open(i, a);
+      }),
+    );
+    // Warm the module on first hover/touch so opening feels instant.
+    const warm = () => { mod ??= import('../../scripts/lightbox'); };
+    document.querySelector('[data-gallery]')?.addEventListener('pointerenter', warm, { once: true, capture: true });
+    const fromHash = () => {
+      const m = location.hash.match(/^#photo-(\d+)$/);
+      const i = m ? Number(m[1]) - 1 : -1;
+      if (links[i]) open(i, links[i]);
+    };
+    fromHash();
+    addEventListener('hashchange', fromHash);
+  </script>
+</BaseLayout>
+
+<style>
+  /* Justified gallery: rows of uncropped photos, source order preserved. */
+  .jg {
+    --row: 9.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(0.5rem, 1vw, 1rem);
+  }
+  .jg::after {
+    content: '';
+    flex-grow: 999;
+  }
+  .jg-item {
+    flex-grow: calc(var(--ar) * 100);
+    flex-basis: calc(var(--ar) * var(--row));
+    min-width: 0;
+  }
+  @media (min-width: 640px) { .jg { --row: 15rem; } }
+  @media (min-width: 1024px) { .jg { --row: 22rem; } }
+  @media (min-width: 1600px) { .jg { --row: 26rem; } }
+</style>

@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "categories": [
+    { "value": "weddings", "label": "Weddings" },
+    { "value": "portraits", "label": "Portraits" },
+    { "value": "events", "label": "Events" }
+  ],
+  "collections": [
+    {
+      "name": "portfolio",
+      "label": "Portfolio stories",
+      "labelSingular": "Story",
+      "group": "Website",
+      "kind": "list",
+      "description": "Each story is one wedding, portrait session or event, with its own page and gallery. Tick “Featured” to show it on the home page.",
+      "titleField": "title",
+      "imageField": "cover",
+      "body": { "label": "Story text", "required": false },
+      "orderField": "order",
+      "output": { "path": "src/content/portfolio/{slug}.md", "format": "markdown" },
+      "fields": [
+        { "name": "title", "label": "Title", "type": "string", "required": true, "max": 140, "hint": "e.g. “Priya & Arjun — Rosewood Manor”" },
+        { "name": "category", "label": "Category", "type": "select", "required": true, "options": "categories" },
+        { "name": "date", "label": "Date of the shoot", "type": "date", "required": true },
+        { "name": "location", "label": "Location", "type": "string", "required": true, "max": 160, "hint": "Venue and town — good for local search, e.g. “Rosewood Manor, Pune”" },
+        { "name": "excerpt", "label": "Short summary", "type": "text", "required": true, "max": 220, "hint": "One or two sentences. Shown on cards and in Google results." },
+        { "name": "cover", "label": "Cover photo", "type": "image", "required": true },
+        { "name": "gallery", "label": "Gallery", "type": "list", "item": { "type": "image" }, "required": true, "min": 1, "hint": "The order here is the order on the page and in the lightbox." },
+        { "name": "featured", "label": "Featured on the home page", "type": "boolean", "default": false },
+        {
+          "name": "seo", "label": "Search engine & sharing (optional)", "type": "object", "required": false, "collapsed": true,
+          "fields": [
+            { "name": "title", "label": "Title", "type": "string", "max": 70 },
+            { "name": "description", "label": "Description", "type": "text", "max": 170 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "services",
+      "label": "Services & pricing",
+      "labelSingular": "Service",
+      "group": "Website",
+      "kind": "list",
+      "titleField": "title",
+      "imageField": "image",
+      "body": { "label": "Description", "required": false },
+      "orderField": "order",
+      "output": { "path": "src/content/services/{slug}.md", "format": "markdown" },
+      "fields": [
+        { "name": "title", "label": "Name", "type": "string", "required": true, "max": 80 },
+        { "name": "category", "label": "Category", "type": "select", "required": true, "options": "categories" },
+        { "name": "summary", "label": "Summary", "type": "text", "required": true, "max": 240 },
+        { "name": "priceFrom", "label": "Starting price", "type": "string", "required": true, "max": 40, "hint": "Shown as “From …”, e.g. “₹85,000” or “On request”" },
+        { "name": "image", "label": "Photo", "type": "image", "required": true },
+        {
+          "name": "packages", "label": "Packages", "type": "list", "required": false,
+          "item": {
+            "type": "object", "titleField": "name",
+            "fields": [
+              { "name": "name", "label": "Package name", "type": "string", "required": true, "max": 60 },
+              { "name": "price", "label": "Price", "type": "string", "required": true, "max": 40 },
+              { "name": "includes", "label": "What’s included", "type": "list", "item": { "type": "string" }, "required": true, "min": 1 },
+              { "name": "highlighted", "label": "Highlight as “Most booked”", "type": "boolean", "default": false }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "label": "Testimonials",
+      "labelSingular": "Testimonial",
+      "group": "Website",
+      "kind": "list",
+      "titleField": "name",
+      "orderField": "order",
+      "output": { "path": "src/content/testimonials/{slug}.json", "format": "json" },
+      "fields": [
+        { "name": "quote", "label": "Quote", "type": "text", "required": true, "min": 10, "max": 800 },
+        { "name": "name", "label": "Client name", "type": "string", "required": true, "max": 80 },
+        { "name": "context", "label": "Context", "type": "string", "max": 120, "hint": "e.g. “Wedding, Rosewood Manor, 2026”" },
+        { "name": "story", "label": "Linked story", "type": "relation", "collection": "portfolio" }
+      ]
+    },
+    {
+      "name": "faq",
+      "label": "FAQ",
+      "labelSingular": "Question",
+      "group": "Website",
+      "kind": "list",
+      "description": "Shown at the bottom of the Services page and given to Google as FAQ results.",
+      "titleField": "question",
+      "orderField": "order",
+      "output": { "path": "src/content/faq/{slug}.json", "format": "json" },
+      "fields": [
+        { "name": "question", "label": "Question", "type": "string", "required": true, "max": 160 },
+        { "name": "answer", "label": "Answer", "type": "text", "required": true, "max": 1500, "hint": "Plain text. Leave a blank line between paragraphs." }
+      ]
+    },
+    {
+      "name": "blog",
+      "label": "Journal",
+      "labelSingular": "Post",
+      "group": "Website",
+      "kind": "list",
+      "titleField": "title",
+      "imageField": "cover",
+      "body": { "label": "Post", "required": true },
+      "output": { "path": "src/content/blog/{slug}.md", "format": "markdown" },
+      "fields": [
+        { "name": "title", "label": "Title", "type": "string", "required": true, "max": 140 },
+        { "name": "description", "label": "Summary", "type": "text", "required": true, "max": 170, "hint": "One sentence for the post list, Google and social sharing." },
+        { "name": "publishedAt", "label": "Publish date", "type": "date", "required": true },
+        { "name": "updatedAt", "label": "Last updated", "type": "date" },
+        { "name": "cover", "label": "Cover photo", "type": "image" },
+        { "name": "tags", "label": "Tags", "type": "list", "item": { "type": "string" } }
+      ]
+    },
+    {
+      "name": "home",
+      "label": "Home page",
+      "group": "Pages",
+      "kind": "single",
+      "output": { "path": "src/content/home/home.json", "format": "json" },
+      "fields": [
+        { "name": "heroEyebrow", "label": "Small line above the headline", "type": "string", "required": true, "max": 80 },
+        { "name": "heroHeadline", "label": "Headline", "type": "text", "required": true, "max": 120, "hint": "Press Enter for a line break. The last line is set in italics." },
+        { "name": "heroImages", "label": "Hero photos (they crossfade)", "type": "list", "item": { "type": "image" }, "required": true, "min": 1, "max": 3 },
+        { "name": "introHeading", "label": "Intro heading", "type": "text", "required": true, "max": 200 },
+        { "name": "intro", "label": "Intro text", "type": "text", "required": true, "max": 600 },
+        { "name": "storiesHeading", "label": "Stories section title", "type": "string", "required": true, "max": 60 },
+        { "name": "servicesHeading", "label": "Services section title", "type": "string", "required": true, "max": 60 },
+        { "name": "reelsHeading", "label": "Reels section title", "type": "string", "required": true, "max": 60 },
+        { "name": "testimonialsHeading", "label": "Testimonials section title", "type": "string", "required": true, "max": 60 },
+        { "name": "ctaHeading", "label": "Closing heading", "type": "string", "required": true, "max": 80 },
+        { "name": "ctaText", "label": "Closing text", "type": "text", "required": true, "max": 300 },
+        { "name": "ctaButton", "label": "Closing button", "type": "string", "required": true, "max": 40 },
+        { "name": "ctaImage", "label": "Closing photo", "type": "image", "required": true }
+      ]
+    },
+    {
+      "name": "about",
+      "label": "About page",
+      "group": "Pages",
+      "kind": "single",
+      "body": { "label": "Your story", "required": true },
+      "output": { "path": "src/content/about/about.md", "format": "markdown" },
+      "fields": [
+        { "name": "eyebrow", "label": "Small line above the headline", "type": "string", "max": 60 },
+        { "name": "title", "label": "Headline", "type": "string", "required": true, "max": 100 },
+        { "name": "intro", "label": "Intro", "type": "text", "required": true, "max": 400 },
+        { "name": "portrait", "label": "Portrait", "type": "image", "required": true },
+        { "name": "secondaryPhoto", "label": "Second photo", "type": "image" },
+        {
+          "name": "facts", "label": "Quick facts", "type": "list",
+          "item": { "type": "object", "titleField": "label", "fields": [
+            { "name": "value", "label": "Number or short value", "type": "string", "required": true, "max": 20 },
+            { "name": "label", "label": "Label", "type": "string", "required": true, "max": 60 }
+          ] }
+        },
+        { "name": "valuesHeading", "label": "Values heading", "type": "string", "max": 60, "default": "How I work" },
+        {
+          "name": "values", "label": "Values", "type": "list",
+          "item": { "type": "object", "titleField": "title", "fields": [
+            { "name": "title", "label": "Title", "type": "string", "required": true, "max": 40 },
+            { "name": "text", "label": "Text", "type": "text", "required": true, "max": 300 }
+          ] }
+        },
+        { "name": "seoTitle", "label": "Search title", "type": "string", "max": 70 },
+        { "name": "seoDescription", "label": "Search description", "type": "text", "max": 170 }
+      ]
+    },
+    {
+      "name": "page-portfolio",
+      "label": "Portfolio page",
+      "group": "Pages",
+      "kind": "single",
+      "output": { "path": "src/content/pages/portfolio.json", "format": "json" },
+      "fieldsFrom": "simplePage"
+    },
+    {
+      "name": "page-services",
+      "label": "Services page",
+      "group": "Pages",
+      "kind": "single",
+      "output": { "path": "src/content/pages/services.json", "format": "json" },
+      "fieldsFrom": "simplePage",
+      "extraFields": [
+        { "name": "stepsHeading", "label": "Steps heading", "type": "string", "max": 60 },
+        {
+          "name": "steps", "label": "Steps (“How it works”)", "type": "list",
+          "item": { "type": "object", "titleField": "title", "fields": [
+            { "name": "title", "label": "Title", "type": "string", "required": true, "max": 40 },
+            { "name": "text", "label": "Text", "type": "text", "required": true, "max": 300 }
+          ] }
+        }
+      ]
+    },
+    {
+      "name": "page-contact",
+      "label": "Contact page",
+      "group": "Pages",
+      "kind": "single",
+      "output": { "path": "src/content/pages/contact.json", "format": "json" },
+      "fieldsFrom": "simplePage"
+    },
+    {
+      "name": "page-journal",
+      "label": "Journal page",
+      "group": "Pages",
+      "kind": "single",
+      "output": { "path": "src/content/pages/journal.json", "format": "json" },
+      "fieldsFrom": "simplePage"
+    },
+    {
+      "name": "settings",
+      "label": "Site settings",
+      "group": "Settings",
+      "kind": "single",
+      "ownerOnly": true,
+      "output": { "path": "src/content/settings/site.json", "format": "json" },
+      "fields": [
+        { "name": "studioName", "label": "Studio name", "type": "string", "required": true, "max": 80 },
+        { "name": "tagline", "label": "Tagline", "type": "string", "required": true, "max": 140 },
+        { "name": "city", "label": "City", "type": "string", "required": true, "max": 60 },
+        { "name": "region", "label": "State / region", "type": "string", "required": true, "max": 60 },
+        { "name": "country", "label": "Country", "type": "string", "required": true, "max": 60 },
+        { "name": "serviceArea", "label": "Areas you cover", "type": "list", "item": { "type": "string" }, "hint": "Towns and cities. Used on the contact page and for Google." },
+        { "name": "email", "label": "Email", "type": "string", "required": true, "max": 254, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$", "patternMessage": "Please enter a valid email address." },
+        { "name": "phone", "label": "Phone (international format)", "type": "string", "required": true, "pattern": "^\\+?[0-9]{7,15}$", "patternMessage": "Digits only, with a leading + and country code, e.g. +919812345678." },
+        { "name": "phoneDisplay", "label": "Phone (as displayed)", "type": "string", "required": true, "max": 30 },
+        {
+          "name": "whatsapp", "label": "WhatsApp", "type": "object", "required": true,
+          "fields": [
+            { "name": "enabled", "label": "Show the WhatsApp button", "type": "boolean", "default": true },
+            { "name": "number", "label": "WhatsApp number", "type": "string", "required": true, "pattern": "^[0-9]{7,15}$", "patternMessage": "Digits only, including the country code, e.g. 919812345678.", "hint": "No + or spaces." },
+            { "name": "message", "label": "Pre-filled message", "type": "text", "required": true, "max": 300 }
+          ]
+        },
+        { "name": "showCallButton", "label": "Show the tap-to-call button on phones", "type": "boolean", "default": true },
+        {
+          "name": "address", "label": "Address", "type": "object", "required": true,
+          "fields": [
+            { "name": "street", "label": "Street", "type": "string", "required": true },
+            { "name": "locality", "label": "Town / city", "type": "string", "required": true },
+            { "name": "region", "label": "State / region", "type": "string", "required": true },
+            { "name": "postalCode", "label": "Postcode", "type": "string", "required": true },
+            { "name": "country", "label": "Country code (e.g. IN)", "type": "string", "required": true }
+          ]
+        },
+        {
+          "name": "geo", "label": "Map position (optional)", "type": "object", "collapsed": true,
+          "fields": [
+            { "name": "lat", "label": "Latitude", "type": "number", "required": true },
+            { "name": "lng", "label": "Longitude", "type": "number", "required": true }
+          ]
+        },
+        {
+          "name": "openingHours", "label": "Opening hours", "type": "list",
+          "item": { "type": "object", "titleField": "days", "fields": [
+            { "name": "days", "label": "Days", "type": "string", "required": true, "hint": "e.g. Mon – Fri" },
+            { "name": "hours", "label": "Hours", "type": "string", "required": true, "hint": "e.g. 10:00 – 19:00, or “By appointment”" },
+            { "name": "schema", "label": "For Google (optional)", "type": "string", "hint": "e.g. Mo-Fr 10:00-19:00" }
+          ] }
+        },
+        {
+          "name": "social", "label": "Social links", "type": "object", "required": true,
+          "fields": [
+            { "name": "instagram", "label": "Instagram URL", "type": "string" },
+            { "name": "facebook", "label": "Facebook URL", "type": "string" },
+            { "name": "youtube", "label": "YouTube URL", "type": "string" },
+            { "name": "pinterest", "label": "Pinterest URL", "type": "string" }
+          ]
+        },
+        { "name": "priceRange", "label": "Price range (for Google)", "type": "select", "options": [ { "value": "$", "label": "$" }, { "value": "$$", "label": "$$" }, { "value": "$$$", "label": "$$$" }, { "value": "$$$$", "label": "$$$$" } ], "default": "$$" },
+        {
+          "name": "analytics", "label": "Analytics", "type": "object", "required": true,
+          "fields": [
+            { "name": "plausibleEnabled", "label": "Turn on Plausible analytics", "type": "boolean", "default": false },
+            { "name": "plausibleDomain", "label": "Plausible domain", "type": "string", "hint": "e.g. studioname.com" },
+            { "name": "plausibleSrc", "label": "Plausible script URL (advanced)", "type": "string" }
+          ]
+        },
+        {
+          "name": "seo", "label": "Search engine defaults", "type": "object", "required": true,
+          "fields": [
+            { "name": "defaultTitle", "label": "Home page title", "type": "string", "required": true, "max": 90 },
+            { "name": "titleTemplate", "label": "Title template", "type": "string", "required": true, "hint": "%s is replaced by the page title, e.g. “%s | Studio Name”" },
+            { "name": "defaultDescription", "label": "Default description", "type": "text", "required": true, "max": 170 }
+          ]
+        }
+      ]
+    }
+  ],
+  "fieldGroups": {
+    "simplePage": [
+      { "name": "eyebrow", "label": "Small line above the headline", "type": "string", "max": 60 },
+      { "name": "title", "label": "Headline", "type": "string", "required": true, "max": 100 },
+      { "name": "intro", "label": "Intro", "type": "text", "required": true, "max": 500 },
+      { "name": "seoTitle", "label": "Search title", "type": "string", "max": 70 },
+      { "name": "seoDescription", "label": "Search description", "type": "text", "max": 170 }
+    ]
+  }
+}

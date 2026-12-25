@@ -1,0 +1,31 @@
+{
+  "heroEyebrow": "Wedding & portrait photographer in [CITY]",
+  "heroHeadline": "Unhurried photographs\nof the people you love.",
+  "heroImages": [
+    {
+      "src": "../../assets/uploads/hero-1-330317.jpg",
+      "alt": "Couple sitting close together in a lakeside meadow at sunset"
+    },
+    {
+      "src": "../../assets/uploads/hero-2-c85142.jpg",
+      "alt": "Family of four sitting on the grass in the park, hugging their small dog"
+    },
+    {
+      "src": "../../assets/uploads/hero-3-924be5.jpg",
+      "alt": "Crowd facing a stage glowing with warm orange light at an evening event"
+    }
+  ],
+  "introHeading": "Shreeji Photography photographs weddings, families and celebrations across [CITY] and [REGION].",
+  "intro": "[INTRO COPY] Two or three sentences in the photographer's own voice: how they work, what clients can expect, and why the photographs feel the way they do. Mention [CITY] and nearby areas naturally.",
+  "storiesHeading": "Selected stories",
+  "servicesHeading": "What I photograph",
+  "reelsHeading": "Latest reels",
+  "testimonialsHeading": "Kind words",
+  "ctaHeading": "Planning something in [YEAR]?",
+  "ctaText": "[CTA COPY] Dates book early, especially in [PEAK SEASON]. Tell me a little about your plans and I will reply within [24 HOURS].",
+  "ctaButton": "Check your date",
+  "ctaImage": {
+    "src": "../../assets/uploads/cta-3efa0b.jpg",
+    "alt": "A couple’s joined hands, their shadows falling across the grass"
+  }
+}

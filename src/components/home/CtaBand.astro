@@ -1,0 +1,28 @@
+---
+import type { ImageMetadata } from 'astro';
+import Photo from '../Photo.astro';
+import Icon from '../Icon.astro';
+import { getSettings, whatsappHref } from '../../lib/settings';
+
+interface Props { heading: string; text: string; button: string; image: { src: ImageMetadata; alt: string } }
+const { heading, text, button, image } = Astro.props;
+const s = await getSettings();
+---
+
+<section class="container-wide pb-section" aria-labelledby="cta-title">
+  <div class="grid items-center gap-10 bg-surface md:grid-cols-2 md:gap-16">
+    <Photo src={image.src} alt={image.alt} aspect="4 / 5" widths={[360, 640, 960, 1200]} sizes="(min-width: 768px) 50vw, 100vw" />
+    <div class="px-6 pb-12 md:px-0 md:py-16 md:pr-16">
+      <h2 id="cta-title" class="text-h1">{heading}</h2>
+      <p class="mt-6 max-w-prose text-lg text-muted">{text}</p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href="/contact/" class="btn btn-primary">{button} <Icon name="arrowRight" size={18} /></a>
+        {s.whatsapp.enabled && (
+          <a href={whatsappHref(s)} class="btn btn-ghost" target="_blank" rel="noopener" data-event="whatsapp_click">
+            <Icon name="whatsapp" size={18} /> Message on WhatsApp
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

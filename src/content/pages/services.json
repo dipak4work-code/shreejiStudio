@@ -1,0 +1,26 @@
+{
+  "eyebrow": "Services & pricing",
+  "title": "Clear packages, no surprises.",
+  "intro": "[SERVICES INTRO] Every package includes a planning call, careful editing and a private online gallery. Prices below are starting points for [CITY] and [REGION]; travel further afield is quoted up front.",
+  "seoTitle": "Wedding & Portrait Photography Prices in [CITY]",
+  "seoDescription": "Wedding, portrait and event photography packages from Shreeji Photography in [CITY]. See what is included, starting prices and answers to common questions.",
+  "stepsHeading": "How it works",
+  "steps": [
+    {
+      "title": "Enquire",
+      "text": "[STEP COPY] Tell me your date, location and what you have in mind. I reply within [24 HOURS]."
+    },
+    {
+      "title": "Plan",
+      "text": "[STEP COPY] A relaxed call to talk through the day, timings and the photographs that matter most to you."
+    },
+    {
+      "title": "Photograph",
+      "text": "[STEP COPY] On the day I work quietly in the background, with a little direction when it helps."
+    },
+    {
+      "title": "Deliver",
+      "text": "[STEP COPY] A preview within [X] days, then your full edited gallery to download, share and print."
+    }
+  ]
+}

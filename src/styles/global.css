@@ -1,0 +1,335 @@
+@import "tailwindcss";
+/* The Reels Scheduler (separate Java + React app) lives in this folder too. */
+@source not "../../reels-scheduler";
+
+/* ------------------------------------------------------------------
+   Design tokens — "quiet gallery, confident type"
+   Raw values live on :root and swap per theme; Tailwind utilities
+   reference them through @theme inline (bg-paper, text-ink, etc.).
+   ------------------------------------------------------------------ */
+
+:root {
+  /* Light theme (default) */
+  --c-bg: #faf8f5;          /* warm paper white */
+  --c-surface: #f1ede7;     /* slightly deeper paper for cards/bands */
+  --c-fg: #111111;          /* near-black ink */
+  --c-muted: #5c5752;       /* secondary text, 6.8:1 on bg */
+  --c-line: #dcd6ce;        /* hairlines */
+  --c-accent: #6e2a2f;      /* oxblood, 9.7:1 on bg — CTAs + focus only */
+  --c-accent-hover: #591f24;
+  --c-on-accent: #faf8f5;
+  --c-scrim: rgb(17 17 17 / 0.55);
+
+  color-scheme: light;
+}
+
+/* Dark theme: follows the system unless the visitor picked one manually. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-bg: #111111;
+    --c-surface: #1b1a19;
+    --c-fg: #f1ede7;
+    --c-muted: #a8a29b;     /* 7.5:1 on bg */
+    --c-line: #34312e;
+    --c-accent: #d69a94;    /* lifted oxblood/rose, 8.6:1 on bg */
+    --c-accent-hover: #e6b3ad;
+    --c-on-accent: #111111;
+    --c-scrim: rgb(0 0 0 / 0.65);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --c-bg: #111111;
+  --c-surface: #1b1a19;
+  --c-fg: #f1ede7;
+  --c-muted: #a8a29b;
+  --c-line: #34312e;
+  --c-accent: #d69a94;
+  --c-accent-hover: #e6b3ad;
+  --c-on-accent: #111111;
+  --c-scrim: rgb(0 0 0 / 0.65);
+  color-scheme: dark;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-paper: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-ink: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-on-accent: var(--c-on-accent);
+  --color-scrim: var(--c-scrim);
+
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+}
+
+@theme {
+  /* Fluid type scale (360px → 1920px). Headlines are very large and tight. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1rem;
+  --text-base--line-height: 1.65;
+  --text-lg: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+  --text-lg--line-height: 1.6;
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --text-xl--line-height: 1.4;
+  --text-h3: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
+  --text-h3--line-height: 1.15;
+  --text-h2: clamp(2.25rem, 1.6rem + 2.8vw, 4.5rem);
+  --text-h2--line-height: 1;
+  --text-h1: clamp(2.75rem, 1.6rem + 5vw, 7rem);
+  --text-h1--line-height: 0.95;
+  --text-display: clamp(3.25rem, 1.4rem + 8.2vw, 11rem);
+  --text-display--line-height: 0.88;
+
+  --tracking-display: -0.035em;
+  --tracking-eyebrow: 0.16em;
+
+  /* Spacing rhythm for sections and page gutters */
+  --spacing-gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+  --spacing-section: clamp(4.5rem, 3rem + 7vw, 11rem);
+
+  --container-content: 72rem;
+  --container-wide: 100rem;
+  --container-prose: 40rem;
+
+  --ease-gallery: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background-color: var(--c-bg);
+    color: var(--c-fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 380;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+    /* Very long words (names, placeholders) wrap instead of overflowing. */
+    overflow-wrap: anywhere;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+  }
+
+  /* Visible, consistent focus ring in the accent colour (WCAG 2.4.7 / 2.4.11) */
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .container-content {
+    width: 100%;
+    max-width: var(--container-content);
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+  .container-wide {
+    width: 100%;
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 2.875rem;
+    padding: 0.75rem 1.5rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border-radius: 999px;
+    transition: background-color 200ms var(--ease-gallery), color 200ms var(--ease-gallery), border-color 200ms var(--ease-gallery);
+  }
+  .btn-primary {
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+  }
+  .btn-primary:hover { background: var(--c-accent-hover); }
+  .btn-ghost {
+    border: 1px solid currentColor;
+    color: inherit;
+  }
+  .btn-ghost:hover { background: var(--c-fg); color: var(--c-bg); border-color: var(--c-fg); }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 300ms var(--ease-gallery);
+  }
+  .link-underline:hover,
+  .link-underline[aria-current="page"] { background-size: 100% 1px; }
+
+  /* Theme toggle shows the icon of the theme you would switch to */
+  .theme-icon-sun { display: none; }
+  [data-theme='dark'] .theme-icon-sun { display: block; }
+  [data-theme='dark'] .theme-icon-moon { display: none; }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+    border-radius: 999px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+  .skip-link:focus { top: 1rem; }
+}
+
+/* ------------------------------------------------------------------
+   Page transitions — native cross-document View Transitions (no JS).
+   Unsupported browsers simply navigate normally.
+   ------------------------------------------------------------------ */
+
+@view-transition { navigation: auto; }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-gallery);
+}
+
+/* ------------------------------------------------------------------
+   Reduced motion: kill non-essential animation everywhere.
+   ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Photos: crop wrapper + blur-up placeholder (no JS)
+   ------------------------------------------------------------------ */
+
+@layer components {
+  .photo {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--c-surface);
+    isolation: isolate;
+  }
+  .photo::before {
+    content: '';
+    position: absolute;
+    inset: -8%;
+    background: var(--lqip, none) center / cover no-repeat;
+    filter: blur(18px);
+    z-index: -1;
+  }
+  .photo picture { display: contents; }
+  .photo-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Scroll-triggered reveal: CSS scroll-driven animation where supported,
+     otherwise content is simply visible. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from { opacity: 0; translate: 0 2.5rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@layer components {
+  .round-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--c-line);
+    transition: background-color 200ms, color 200ms, opacity 200ms;
+  }
+  .round-btn:hover:not(:disabled) { background: var(--c-fg); color: var(--c-bg); }
+  .round-btn:disabled { opacity: 0.35; cursor: default; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { animation: none !important; }
+}
+
+/* Long-form text from Markdown (stories, blog, services) */
+@layer components {
+  .prose { max-width: var(--container-prose); font-size: var(--text-lg); line-height: 1.7; }
+  .prose > * + * { margin-top: 1.25em; }
+  .prose h2 { font-size: var(--text-h3); line-height: 1.15; margin-top: 2em; }
+  .prose h3 { font-size: var(--text-xl); margin-top: 1.75em; }
+  .prose a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  .prose a:hover { color: var(--c-accent); }
+  .prose ul { list-style: disc; padding-left: 1.25em; }
+  .prose ol { list-style: decimal; padding-left: 1.25em; }
+  .prose li + li { margin-top: 0.4em; }
+  .prose blockquote { border-left: 1px solid var(--c-line); padding-left: 1.25em; font-family: var(--font-display); font-style: italic; font-size: var(--text-xl); }
+  .prose img { margin-block: 2em; }
+}

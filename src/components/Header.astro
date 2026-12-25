@@ -1,0 +1,122 @@
+---
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { mainNav, isCurrent } from '../lib/nav';
+import { Image } from 'astro:assets';
+import { getSettings } from '../lib/settings';
+import logo from '../assets/brand/logo-round.png';
+
+interface Props {
+  /** Transparent header laid over a full-bleed hero (Home). */
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+const settings = await getSettings();
+const path = Astro.url.pathname;
+---
+
+<header
+  class:list={[
+    'site-header z-40 w-full',
+    overlay ? 'absolute inset-x-0 top-0 text-white' : 'sticky top-0 border-b border-line bg-paper/90 text-ink backdrop-blur-md',
+  ]}
+  data-overlay={overlay ? '' : undefined}
+>
+  <div class="container-wide flex h-18 items-center justify-between gap-6 md:h-20">
+    <a href="/" class="flex items-center gap-3 font-display text-xl leading-none tracking-tight md:text-2xl" aria-label={`${settings.studioName}, home`}>
+      <Image src={logo} alt="" width={52} height={52} densities={[1, 2]} loading="eager" class="size-11 shrink-0 rounded-full md:size-13" />
+      <span class="hidden sm:inline">{settings.studioName}</span>
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-8 text-sm">
+        {mainNav.map((item) => (
+          <li>
+            <a href={item.href} class="link-underline py-1" aria-current={isCurrent(path, item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1 md:gap-2">
+      <ThemeToggle />
+      <a href="/contact/" class="btn btn-primary hidden md:inline-flex">Check your date</a>
+      <button
+        type="button"
+        class="inline-grid size-11 place-items-center rounded-full lg:hidden"
+        popovertarget="mobile-menu"
+        aria-label="Open menu"
+      >
+        <Icon name="menu" size={22} />
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu: native Popover API (light-dismiss, Esc, focus handling — no JS). -->
+  <div id="mobile-menu" popover class="mobile-menu bg-paper text-ink" aria-label="Menu">
+    <div class="container-wide flex h-18 items-center justify-between">
+      <span class="flex items-center gap-3 font-display text-xl">
+        <Image src={logo} alt="" width={44} height={44} densities={[1, 2]} class="size-11 rounded-full" />
+        {settings.studioName}
+      </span>
+      <button
+        type="button"
+        class="inline-grid size-11 place-items-center rounded-full"
+        popovertarget="mobile-menu"
+        popovertargetaction="hide"
+        aria-label="Close menu"
+      >
+        <Icon name="close" size={22} />
+      </button>
+    </div>
+    <nav aria-label="Mobile" class="container-wide pt-8">
+      <ul class="flex flex-col gap-2">
+        {mainNav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="font-display block py-1 text-h2"
+              aria-current={isCurrent(path, item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href="/contact/" class="btn btn-primary mt-10">Check your date</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  [data-overlay] {
+    /* Soft top scrim so white nav text stays legible over any photo (4.5:1). */
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0));
+  }
+
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    overflow-y: auto;
+    opacity: 0;
+    translate: 0 -0.75rem;
+    transition: opacity 260ms var(--ease-gallery), translate 260ms var(--ease-gallery), overlay 260ms allow-discrete, display 260ms allow-discrete;
+  }
+  .mobile-menu:popover-open {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    .mobile-menu:popover-open { opacity: 0; translate: 0 -0.75rem; }
+  }
+  .mobile-menu [aria-current='page'] { color: var(--c-accent); }
+</style>

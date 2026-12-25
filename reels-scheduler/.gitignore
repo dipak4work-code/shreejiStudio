@@ -1,0 +1,17 @@
+# Build output
+backend/target/
+dashboard/node_modules/
+dashboard/dist/
+
+# Local toolchain (portable PostgreSQL etc.) and data
+tools/
+
+# Secrets — never commit
+.env
+backend/.env
+*.pem
+
+# IDE
+.idea/
+*.iml
+.vscode/

@@ -1,0 +1,56 @@
+---
+/**
+ * Responsive photo: AVIF + WebP <picture> with srcset, lazy loading and a
+ * blur-up placeholder. The wrapper controls the crop via `aspect`.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { lqip } from '../lib/images';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  sizes: string;
+  widths?: number[];
+  /** CSS aspect-ratio for the crop, e.g. "4 / 5". Omit to keep the original ratio; "css" leaves it to a stylesheet. */
+  aspect?: string;
+  /** view-transition-name, so the photo morphs between pages. */
+  transitionName?: string;
+  /** Above-the-fold LCP image: eager + fetchpriority=high. */
+  priority?: boolean;
+  /** Show the "View" cursor over this image (desktop). */
+  cursor?: boolean;
+  class?: string;
+  imgClass?: string;
+}
+
+const { src, alt, sizes, widths = [360, 640, 960, 1280, 1600, 2000], aspect, transitionName, priority = false, cursor = false, class: className, imgClass } = Astro.props;
+const usable = widths.filter((w) => w <= src.width);
+if (!usable.length) usable.push(src.width);
+const placeholder = await lqip(src);
+const ratio = aspect ?? `${src.width} / ${src.height}`;
+const style = [
+  ratio !== 'css' && `aspect-ratio:${ratio}`,
+  placeholder && `--lqip:url(${placeholder})`,
+  transitionName && `view-transition-name:${transitionName}`,
+].filter(Boolean).join(';');
+---
+
+<div
+  class:list={['photo', className]}
+  style={style}
+  data-cursor={cursor ? 'view' : undefined}
+>
+  <Picture
+    src={src}
+    alt={alt}
+    widths={usable}
+    sizes={sizes}
+    formats={['avif', 'webp']}
+    layout="none"
+    priority={priority}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'sync' : 'async'}
+    class:list={['photo-img', imgClass]}
+  />
+</div>

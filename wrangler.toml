@@ -1,0 +1,19 @@
+# Cloudflare Pages project config (used by `wrangler pages dev` locally and by deploys).
+# Everything here fits Cloudflare's free plan.
+name = "photography-portfolio"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"
+
+# Admin content database (Cloudflare D1, SQLite).
+# Create it once with:  npx wrangler d1 create photography-content
+# then paste the printed database_id below. Locally, wrangler uses an on-disk SQLite copy.
+[[d1_databases]]
+binding = "DB"
+database_name = "photography-content"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Photo uploads (Cloudflare R2). Create once with:  npx wrangler r2 bucket create photography-media
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "photography-media"

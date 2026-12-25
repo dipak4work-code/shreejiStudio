@@ -1,0 +1,95 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import Testimonials from '../components/home/Testimonials.astro';
+import { getAbout, getTestimonials } from '../lib/content';
+import { abs, businessId } from '../lib/seo';
+
+const [about, testimonials] = await Promise.all([getAbout(), getTestimonials()]);
+const { data } = about;
+const { Content } = await render(about);
+---
+
+<BaseLayout
+  title={data.seoTitle ?? data.title}
+  description={data.seoDescription ?? data.intro}
+  footerCta={false}
+  og="about"
+  ogAlt={data.portrait.alt}
+  jsonLd={[{ '@context': 'https://schema.org', '@type': 'AboutPage', url: abs(Astro.site, '/about/'), name: data.title, about: { '@id': businessId(Astro.site) } }]}
+>
+  <section class="container-wide pt-16 md:pt-24" aria-labelledby="about-title">
+    <div class="grid items-end gap-10 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-7 lg:pb-8">
+        {data.eyebrow && <p class="eyebrow">{data.eyebrow}</p>}
+        <h1 id="about-title" class="mt-5 text-h1">{data.title}</h1>
+        <p class="mt-8 max-w-prose text-xl">{data.intro}</p>
+      </div>
+      <Photo
+        src={data.portrait.src}
+        alt={data.portrait.alt}
+        aspect="4 / 5"
+        widths={[360, 640, 960, 1200]}
+        sizes="(min-width: 1024px) 38vw, 92vw"
+        priority
+        class="lg:col-span-5"
+      />
+    </div>
+  </section>
+
+  {data.facts.length > 0 && (
+    <section class="container-wide mt-section" aria-label="At a glance">
+      <dl class="grid gap-8 border-y border-line py-12 sm:grid-cols-3">
+        {data.facts.map((f) => (
+          <div>
+            <dt class="eyebrow">{f.label}</dt>
+            <dd class="mt-3 font-display text-h2">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+
+  <section class="container-wide mt-section" aria-label="My story">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      {data.secondaryPhoto && (
+        <Photo
+          src={data.secondaryPhoto.src}
+          alt={data.secondaryPhoto.alt}
+          widths={[360, 640, 960]}
+          sizes="(min-width: 1024px) 30vw, 92vw"
+          class="lg:col-span-4 lg:self-start"
+        />
+      )}
+      <div class="prose lg:col-span-7 lg:col-start-6">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  {data.values.length > 0 && (
+    <section class="container-wide mt-section" aria-labelledby="values-title">
+      <h2 id="values-title" class="text-h2">{data.valuesHeading}</h2>
+      <ul class="mt-12 grid gap-10 md:grid-cols-3">
+        {data.values.map((v) => (
+          <li class="border-t border-ink pt-6">
+            <h3 class="text-h3 italic">{v.title}</h3>
+            <p class="mt-4 text-muted">{v.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <Testimonials title="What clients say" items={testimonials} />
+
+  <section class="container-wide pb-section text-center" aria-labelledby="about-cta">
+    <h2 id="about-cta" class="mx-auto max-w-[18ch] text-h2">Tell me about your plans.</h2>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="/contact/" class="btn btn-primary">Check your date <Icon name="arrowRight" size={18} /></a>
+      <a href="/portfolio/" class="btn btn-ghost">See recent work</a>
+    </div>
+  </section>
+</BaseLayout>

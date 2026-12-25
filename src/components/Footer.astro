@@ -1,0 +1,97 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+import { mainNav } from '../lib/nav';
+import { Image } from 'astro:assets';
+import { getSettings, telHref } from '../lib/settings';
+import logo from '../assets/brand/logo-round.png';
+
+interface Props {
+  /** Show the closing enquiry prompt. Off on pages that end with their own CTA. */
+  cta?: boolean;
+}
+const { cta = true } = Astro.props;
+const s = await getSettings();
+const year = new Date().getFullYear();
+const socials = (Object.entries(s.social) as [IconName, string | undefined][]).filter(([, url]) => !!url) as [IconName, string][];
+const socialLabel: Record<string, string> = { instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', pinterest: 'Pinterest' };
+---
+
+<footer class:list={['border-t border-line bg-surface', cta && 'mt-section']}>
+  <div class="container-wide py-16 md:py-24">
+    <div class="grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        {cta ? (
+          <>
+            <p class="font-display text-h2 max-w-[14ch]">Let’s make photographs you’ll keep.</p>
+            <a href="/contact/" class="btn btn-primary mt-8">
+              Enquire about your date <Icon name="arrowRight" size={18} />
+            </a>
+          </>
+        ) : (
+          <>
+            <Image src={logo} alt={`${s.studioName} logo`} width={112} height={112} densities={[1, 2]} class="size-28 rounded-full" />
+            <p class="mt-5 font-display text-h3">{s.studioName}</p>
+            <p class="mt-2 max-w-sm text-muted italic">{s.tagline}</p>
+          </>
+        )}
+      </div>
+
+      <div class="grid gap-10 sm:grid-cols-3 lg:col-span-6">
+        <div>
+          <h2 class="eyebrow mb-4">Studio</h2>
+          <address class="text-sm not-italic leading-relaxed">
+            {s.address.street}<br />
+            {s.address.locality}, {s.address.region} {s.address.postalCode}
+          </address>
+          <ul class="mt-4 space-y-1 text-sm">
+            <li><a class="link-underline" href={`mailto:${s.email}`}>{s.email}</a></li>
+            <li><a class="link-underline" href={telHref(s)} data-event="call_click">{s.phoneDisplay}</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="eyebrow mb-4">Hours</h2>
+          <dl class="space-y-1 text-sm">
+            {s.openingHours.map((h) => (
+              <div class="flex justify-between gap-4 sm:block">
+                <dt class="text-muted">{h.days}</dt>
+                <dd>{h.hours}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div>
+          <h2 class="eyebrow mb-4">Explore</h2>
+          <nav aria-label="Footer">
+            <ul class="space-y-1 text-sm">
+              {mainNav.map((item) => <li><a class="link-underline" href={item.href}>{item.label}</a></li>)}
+              <li><a class="link-underline" href="/services/#faq">FAQ</a></li>
+            </ul>
+          </nav>
+          {socials.length > 0 && (
+            <ul class="mt-5 flex gap-1" aria-label="Social media">
+              {socials.map(([name, url]) => (
+                <li>
+                  <a href={url} class="inline-grid size-11 place-items-center rounded-full hover:bg-ink/8" rel="me noopener" target="_blank">
+                    <Icon name={name} label={`${socialLabel[name] ?? name} (opens in a new tab)`} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted md:flex-row md:items-center md:justify-between">
+      <p class="flex items-center gap-3">
+        <Image src={logo} alt="" width={36} height={36} densities={[1, 2]} class="size-9 rounded-full" />
+        <span>© {year} {s.studioName} · <span class="italic">{s.tagline}</span>. All rights reserved.</span>
+      </p>
+      <p>
+        Privacy: this site uses cookie-free analytics and stores no tracking cookies. Enquiry details are used only to reply to you.
+      </p>
+    </div>
+  </div>
+</footer>

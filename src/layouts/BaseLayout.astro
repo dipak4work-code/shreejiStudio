@@ -1,0 +1,139 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Cursor from '../components/Cursor.astro';
+import ContactDock from '../components/ContactDock.astro';
+import { getSettings } from '../lib/settings';
+import { abs, ogPath, businessLd, type JsonLd } from '../lib/seo';
+import { OG_WIDTH, OG_HEIGHT } from '../lib/og';
+
+interface Props {
+  /** Page title (without the studio suffix). Omit on Home to use the default title. */
+  title?: string;
+  description?: string;
+  /** Transparent header over a full-bleed hero. */
+  overlayHeader?: boolean;
+  noindex?: boolean;
+  /** Hide the footer's enquiry prompt (pages that end with their own CTA). */
+  footerCta?: boolean;
+  /** Share-image key (see src/pages/og/). Defaults to the home card. */
+  og?: string;
+  /** Alt text for the share image. */
+  ogAlt?: string;
+  ogType?: 'website' | 'article';
+  /** Article dates for og:article tags. */
+  published?: Date;
+  modified?: Date;
+  /** Extra JSON-LD blocks for this page (the LocalBusiness block is always added). */
+  jsonLd?: JsonLd[];
+}
+
+const {
+  title,
+  description,
+  overlayHeader = false,
+  noindex = false,
+  footerCta = true,
+  og = 'home',
+  ogAlt,
+  ogType = 'website',
+  published,
+  modified,
+  jsonLd = [],
+} = Astro.props;
+const s = await getSettings();
+
+const fullTitle = title ? s.seo.titleTemplate.replace('%s', title) : s.seo.defaultTitle;
+const metaDescription = description ?? s.seo.defaultDescription;
+const canonical = abs(Astro.site, Astro.url.pathname);
+const ogImage = abs(Astro.site, ogPath(og));
+const ogImageAlt = ogAlt ?? `${title ?? s.studioName} — ${s.studioName}`;
+const ld = [businessLd(s, Astro.site), ...jsonLd].map((d) => JSON.stringify(d).replace(/</g, '\\u003c'));
+
+const plausible = s.analytics.plausibleEnabled && s.analytics.plausibleDomain;
+const plausibleSrc = s.analytics.plausibleSrc || 'https://plausible.io/js/script.js';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Social sharing (Open Graph + Twitter/X) -->
+    <meta property="og:site_name" content={s.studioName} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(OG_WIDTH)} />
+    <meta property="og:image:height" content={String(OG_HEIGHT)} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    {modified && <meta property="article:modified_time" content={modified.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <!-- Structured data (schema.org) -->
+    {ld.map((json) => <script type="application/ld+json" set:html={json} />)}
+
+    {plausible && (
+      <>
+        <!-- Plausible: cookie-free analytics. Queue events until the script loads. -->
+        <script is:inline>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>
+        <script is:inline defer data-domain={s.analytics.plausibleDomain} src={plausibleSrc}></script>
+      </>
+    )}
+
+    <!-- Set theme before first paint: stored choice, else system preference. -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const mq = matchMedia('(prefers-color-scheme: dark)');
+        let stored = null;
+        try { stored = localStorage.getItem('theme'); } catch {}
+        root.dataset.theme = stored || (mq.matches ? 'dark' : 'light');
+        mq.addEventListener('change', (e) => {
+          let s = null;
+          try { s = localStorage.getItem('theme'); } catch {}
+          if (!s) root.dataset.theme = e.matches ? 'dark' : 'light';
+        });
+      })();
+    </script>
+
+    <Font cssVariable="--font-fraunces" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-inter" preload />
+
+    <slot name="head" />
+  </head>
+  <body class="min-h-dvh">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Header overlay={overlayHeader} />
+    <main id="main" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    <Footer cta={footerCta} />
+    <ContactDock />
+    <Cursor />
+    <script>
+      import '../scripts/events';
+    </script>
+  </body>
+</html>

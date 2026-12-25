@@ -1,0 +1,60 @@
+---
+/**
+ * Desktop-only "View" cursor over images marked data-cursor="view".
+ * The native cursor is kept everywhere else (respects users' own cursor
+ * settings). Inert on touch devices and coarse pointers.
+ */
+---
+
+<div class="view-cursor" aria-hidden="true"><span>View</span></div>
+
+<style>
+  .view-cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 60;
+    pointer-events: none;
+    translate: var(--x, -100px) var(--y, -100px);
+  }
+  .view-cursor span {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin: -2.25rem 0 0 -2.25rem;
+    border-radius: 999px;
+    background: var(--c-bg);
+    color: var(--c-fg);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    scale: 0;
+    opacity: 0;
+    transition: scale 260ms var(--ease-gallery), opacity 200ms;
+  }
+  :global(html.cursor-view) .view-cursor span { scale: 1; opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    :global([data-cursor='view']) { cursor: none; }
+  }
+</style>
+
+<script>
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const el = document.querySelector<HTMLElement>('.view-cursor')!;
+    const root = document.documentElement;
+    let x = 0, y = 0, raf = 0;
+    addEventListener('pointermove', (e) => {
+      x = e.clientX; y = e.clientY;
+      const over = (e.target as Element | null)?.closest?.('[data-cursor="view"]');
+      root.classList.toggle('cursor-view', !!over);
+      if (!raf) raf = requestAnimationFrame(() => {
+        el.style.setProperty('--x', `${x}px`);
+        el.style.setProperty('--y', `${y}px`);
+        raf = 0;
+      });
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => root.classList.remove('cursor-view'));
+  }
+</script>

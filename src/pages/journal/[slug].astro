@@ -1,0 +1,109 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, readingTime, longDate } from '../../lib/content';
+import { getSettings } from '../../lib/settings';
+import { abs, ogPath, businessId, breadcrumbLd } from '../../lib/seo';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { post, newer, older } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const s = await getSettings();
+const postUrl = abs(Astro.site, `/journal/${post.id}/`);
+const postLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: data.title,
+  description: data.description,
+  url: postUrl,
+  mainEntityOfPage: postUrl,
+  datePublished: data.publishedAt.toISOString(),
+  dateModified: (data.updatedAt ?? data.publishedAt).toISOString(),
+  image: abs(Astro.site, ogPath(`journal/${post.id}`)),
+  ...(data.tags.length ? { keywords: data.tags.join(', ') } : {}),
+  author: { '@type': 'Organization', '@id': businessId(Astro.site), name: s.studioName },
+  publisher: { '@id': businessId(Astro.site) },
+};
+const crumbs = breadcrumbLd(Astro.site, [['Home', '/'], ['Journal', '/journal/'], [data.title, `/journal/${post.id}/`]]);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  og={`journal/${post.id}`}
+  ogAlt={data.cover?.alt}
+  ogType="article"
+  published={data.publishedAt}
+  modified={data.updatedAt}
+  jsonLd={[postLd, crumbs]}
+>
+  <article>
+    <header class="container-content pt-12 md:pt-20">
+      <a href="/journal/" class="inline-flex items-center gap-2 text-sm text-muted hover:text-ink">
+        <Icon name="arrowLeft" size={16} /> Journal
+      </a>
+      <h1 class="mt-8 max-w-[20ch] text-h1">{data.title}</h1>
+      <p class="mt-8 max-w-prose text-xl text-muted">{data.description}</p>
+      <p class="eyebrow mt-8">
+        <time datetime={iso(data.publishedAt)}>{longDate.format(data.publishedAt)}</time>
+        {' · '}{readingTime(post.body)} min read
+        {data.updatedAt && <>{' · '}Updated <time datetime={iso(data.updatedAt)}>{longDate.format(data.updatedAt)}</time></>}
+      </p>
+    </header>
+
+    {data.cover && (
+      <div class="container-wide mt-12 md:mt-16">
+        <Photo
+          src={data.cover.src}
+          alt={data.cover.alt}
+          aspect="3 / 2"
+          widths={[640, 960, 1280, 1600, 2000]}
+          sizes="(min-width: 1600px) 1520px, 96vw"
+          priority
+        />
+        {data.cover.caption && <p class="mt-3 text-sm text-muted">{data.cover.caption}</p>}
+      </div>
+    )}
+
+    <div class="container-content mt-16 md:mt-24">
+      <div class="prose mx-auto">
+        <Content />
+      </div>
+
+      {data.tags.length > 0 && (
+        <ul class="mx-auto mt-12 flex max-w-[var(--container-prose)] flex-wrap gap-2" aria-label="Tags">
+          {data.tags.map((t) => <li class="rounded-full border border-line px-3 py-1 text-xs">{t}</li>)}
+        </ul>
+      )}
+    </div>
+
+    {(newer || older) && (
+      <nav class="container-content mt-section grid gap-8 border-t border-line pt-10 sm:grid-cols-2" aria-label="More posts">
+        {older ? (
+          <a href={`/journal/${older.id}/`} class="group">
+            <span class="eyebrow">Previous post</span>
+            <span class="mt-3 block font-display text-h3 group-hover:text-accent">{older.data.title}</span>
+          </a>
+        ) : <span />}
+        {newer && (
+          <a href={`/journal/${newer.id}/`} class="group sm:text-right">
+            <span class="eyebrow">Next post</span>
+            <span class="mt-3 block font-display text-h3 group-hover:text-accent">{newer.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+</BaseLayout>

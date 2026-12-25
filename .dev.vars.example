@@ -1,0 +1,11 @@
+# Copy to .dev.vars for local `npm run preview:cf`. Never commit .dev.vars.
+# These Turnstile keys are Cloudflare's official always-pass TEST keys.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+ENQUIRY_TO=hello@example.com
+ENQUIRY_FROM=Website <enquiries@example.com>
+# "log" prints the email to the terminal instead of sending it.
+EMAIL_MODE=log
+# RESEND_API_KEY=re_xxxxxxxx
+
+# Admin panel (local only): sign every localhost request in as this owner.
+DEV_AUTH_EMAIL=owner@example.com

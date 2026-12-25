@@ -1,0 +1,89 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Photo from '../Photo.astro';
+import Icon from '../Icon.astro';
+import SectionHeading from '../SectionHeading.astro';
+import { categoryLabel, storyTransition } from '../../lib/content';
+
+interface Props { title: string; stories: CollectionEntry<'portfolio'>[] }
+const { title, stories } = Astro.props;
+---
+
+<section class="py-section" aria-labelledby="stories-title" data-strip>
+  <div class="container-wide">
+    <SectionHeading id="stories-title" eyebrow="Portfolio" title={title}>
+      <div class="flex items-center gap-2">
+        <button type="button" class="round-btn" data-strip-prev aria-label="Previous stories" aria-controls="stories-track">
+          <Icon name="arrowLeft" />
+        </button>
+        <button type="button" class="round-btn" data-strip-next aria-label="Next stories" aria-controls="stories-track">
+          <Icon name="arrowRight" />
+        </button>
+        <a href="/portfolio/" class="link-underline ml-3 text-sm">All work</a>
+      </div>
+    </SectionHeading>
+  </div>
+
+  <ul id="stories-track" class="strip-track mt-12" tabindex="0" aria-label={`${title}, scrollable list`}>
+    {stories.map((story) => (
+      <li class="strip-item">
+        <a href={`/portfolio/${story.id}/`} class="group block">
+          <Photo
+            src={story.data.cover.src}
+            alt={story.data.cover.alt}
+            aspect="4 / 5"
+            widths={[360, 540, 720, 960]}
+            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 80vw"
+            cursor
+            transitionName={storyTransition(story.id)}
+            imgClass="transition-transform duration-700 ease-[var(--ease-gallery)] group-hover:scale-[1.03]"
+          />
+          <p class="eyebrow mt-5">{categoryLabel[story.data.category]} · {story.data.location}</p>
+          <h3 class="mt-2 text-h3">{story.data.title}</h3>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .strip-track {
+    --edge: max(var(--spacing-gutter), calc((100vw - var(--container-wide)) / 2 + var(--spacing-gutter)));
+    display: flex;
+    gap: clamp(1rem, 2vw, 2rem);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    padding-inline: var(--edge);
+    padding-bottom: 1.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line) transparent;
+  }
+  .strip-track:focus-visible { outline-offset: -2px; }
+  .strip-item {
+    flex: 0 0 auto;
+    width: min(80vw, 34rem);
+    scroll-snap-align: start;
+  }
+  @media (min-width: 640px) { .strip-item { width: min(45vw, 34rem); } }
+  @media (min-width: 1024px) { .strip-item { width: min(30vw, 34rem); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-strip]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('.strip-track')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-strip-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-strip-next]')!;
+    const step = () => (track.querySelector<HTMLElement>('.strip-item')?.offsetWidth ?? 300) + 24;
+    const update = () => {
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  });
+</script>

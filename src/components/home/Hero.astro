@@ -1,0 +1,137 @@
+---
+import { heroSources, HERO_SIZES } from '../../lib/hero';
+import Icon from '../Icon.astro';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  eyebrow: string;
+  headline: string;
+  images: { src: ImageMetadata; alt: string }[];
+}
+const { eyebrow, headline, images } = Astro.props;
+const slides = await Promise.all(images.map(async (img) => ({ ...img, sources: await heroSources(img.src) })));
+const lines = headline.split('\n');
+---
+
+<section class="hero relative isolate flex min-h-[560px] h-svh items-end overflow-hidden bg-ink text-white" aria-label="Introduction">
+  <div class="hero-slides absolute inset-0 -z-10" data-count={slides.length}>
+    {slides.map((s, i) => (
+      <picture class={`hero-slide hero-slide-${i + 1}`} style={s.sources.lqip ? `--lqip:url(${s.sources.lqip})` : undefined}>
+        <source type="image/avif" srcset={s.sources.avif} sizes={HERO_SIZES} />
+        <source type="image/webp" srcset={s.sources.webp} sizes={HERO_SIZES} />
+        <img
+          src={s.sources.fallback}
+          srcset={s.sources.jpg}
+          sizes={HERO_SIZES}
+          width={s.sources.width}
+          height={s.sources.height}
+          alt={i === 0 ? s.alt : ''}
+          aria-hidden={i === 0 ? undefined : 'true'}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : 'low'}
+          decoding={i === 0 ? 'sync' : 'async'}
+        />
+      </picture>
+    ))}
+    <div class="hero-scrim absolute inset-0" aria-hidden="true"></div>
+  </div>
+
+  <div class="container-wide pb-12 md:pb-20">
+    <p class="eyebrow !text-white/85">{eyebrow}</p>
+    <h1 class="hero-title mt-5 text-display">
+      {lines.map((line, i) => (
+        <>
+          {i > 0 && <br />}
+          {i === lines.length - 1 && lines.length > 1 ? <em class="italic">{line}</em> : line}
+        </>
+      ))}
+    </h1>
+    <div class="mt-10 flex flex-wrap items-center gap-3">
+      <a href="/contact/" class="btn btn-primary">Check your date</a>
+      <a href="/portfolio/" class="btn btn-ghost">
+        View the portfolio <Icon name="arrowRight" size={18} />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    background: var(--lqip, none) center / cover no-repeat;
+  }
+  .hero-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: 60% 40%;
+  }
+  /* Slide 1 is always present underneath (instant LCP); 2 and 3 fade over it in turn. */
+  .hero-slide-2, .hero-slide-3 { opacity: 0; }
+
+  .hero-scrim {
+    /* Legibility scrim for white text over any photo — not decorative. */
+    background:
+      linear-gradient(to top, rgb(0 0 0 / 0.78) 0%, rgb(0 0 0 / 0.62) 35%, rgb(0 0 0 / 0.38) 58%, rgb(0 0 0 / 0) 82%),
+      rgb(0 0 0 / 0.08);
+  }
+  /* On phones the headline wraps to more lines, pushing the eyebrow higher up the photo. */
+  @media (max-width: 767px) {
+    .hero-scrim {
+      background:
+        linear-gradient(to top, rgb(0 0 0 / 0.8) 0%, rgb(0 0 0 / 0.66) 40%, rgb(0 0 0 / 0.56) 62%, rgb(0 0 0 / 0.22) 88%, rgb(0 0 0 / 0.1) 100%);
+    }
+  }
+  .hero .eyebrow { text-shadow: 0 1px 10px rgb(0 0 0 / 0.55); }
+  /* Small text over an unknown photo: give it its own backing on phones so it
+     stays above 4.5:1 even over a pure-white area (60% black → ≥5.8:1). */
+  @media (max-width: 767px) {
+    .hero .eyebrow {
+      display: inline-block;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      background: rgb(0 0 0 / 0.6);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      text-shadow: none;
+    }
+  }
+
+  /* Scale with the shorter of width/height so the headline never crowds the nav. */
+  .hero-title { font-size: min(var(--text-display), 14svh); }
+
+  .hero .btn-ghost { color: #fff; }
+  .hero .btn-ghost:hover { background: #fff; color: #111; border-color: #fff; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-slide img { animation: kenburns 18s ease-in-out infinite alternate; }
+    .hero-slide-2 img { animation-delay: -6s; }
+    .hero-slide-3 img { animation-delay: -12s; }
+    [data-count='2'] .hero-slide-2,
+    [data-count='3'] .hero-slide-2 { animation: hero-2-of-3 21s ease-in-out infinite; }
+    [data-count='3'] .hero-slide-3 { animation: hero-3-of-3 21s ease-in-out infinite; }
+    [data-count='2'] .hero-slide-2 { animation-name: hero-2-of-2; }
+  }
+
+  @keyframes kenburns {
+    from { transform: scale(1); }
+    to { transform: scale(1.09) translate(-1%, -1%); }
+  }
+  /* 3 slides × 7s. Fades take ~1.5s. */
+  @keyframes hero-2-of-3 {
+    0%, 30% { opacity: 0; }
+    37%, 70% { opacity: 1; }
+    71%, 100% { opacity: 0; }
+  }
+  @keyframes hero-3-of-3 {
+    0%, 63% { opacity: 0; }
+    70%, 93% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes hero-2-of-2 {
+    0%, 43% { opacity: 0; }
+    50%, 93% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+</style>

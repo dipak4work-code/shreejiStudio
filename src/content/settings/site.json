@@ -1,0 +1,57 @@
+{
+  "studioName": "Shreeji Photography",
+  "tagline": "Photography to Das ni",
+  "city": "[CITY]",
+  "region": "[STATE / REGION]",
+  "country": "[COUNTRY]",
+  "serviceArea": [
+    "[CITY]",
+    "[NEARBY TOWN 1]",
+    "[NEARBY TOWN 2]"
+  ],
+  "email": "hello@example.com",
+  "phone": "+919924919500",
+  "phoneDisplay": "+91 99249 19500",
+  "whatsapp": {
+    "enabled": true,
+    "number": "919924919500",
+    "message": "Hi Shreeji Photography, I found you on your website and would like to ask about a shoot."
+  },
+  "showCallButton": true,
+  "address": {
+    "street": "[STREET ADDRESS]",
+    "locality": "[CITY]",
+    "region": "[STATE / REGION]",
+    "postalCode": "[POSTCODE]",
+    "country": "[COUNTRY CODE, e.g. IN]"
+  },
+  "openingHours": [
+    {
+      "days": "Mon – Fri",
+      "hours": "10:00 – 19:00",
+      "schema": "Mo-Fr 10:00-19:00"
+    },
+    {
+      "days": "Sat",
+      "hours": "10:00 – 16:00",
+      "schema": "Sa 10:00-16:00"
+    },
+    {
+      "days": "Sun",
+      "hours": "By appointment"
+    }
+  ],
+  "social": {
+    "instagram": "https://www.instagram.com/[HANDLE]",
+    "facebook": "https://www.facebook.com/[PAGE]"
+  },
+  "priceRange": "$$",
+  "analytics": {
+    "plausibleEnabled": false
+  },
+  "seo": {
+    "defaultTitle": "Shreeji Photography — Wedding & Portrait Photographer in [CITY]",
+    "titleTemplate": "%s | Shreeji Photography",
+    "defaultDescription": "Shreeji Photography is a wedding, portrait and event photographer based in [CITY], [REGION]. Honest, unhurried photographs. Enquire for [YEAR] dates."
+  }
+}

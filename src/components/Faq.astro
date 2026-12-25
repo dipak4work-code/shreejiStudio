@@ -1,0 +1,67 @@
+---
+/**
+ * FAQ accordion on native <details>/<summary> (keyboard + screen-reader
+ * support built in, works without JS). Emits FAQPage JSON-LD when `schema`.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props {
+  items: CollectionEntry<'faq'>[];
+  title?: string;
+  id?: string;
+  schema?: boolean;
+}
+const { items, title = 'Questions', id = 'faq', schema = true } = Astro.props;
+
+const paragraphs = (text: string) => text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({
+    '@type': 'Question',
+    name: f.data.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.data.answer },
+  })),
+};
+const json = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+---
+
+{items.length > 0 && (
+  <section id={id} class="faq container-content py-section" aria-labelledby={`${id}-title`}>
+    <div class="grid gap-10 lg:grid-cols-12">
+      <h2 id={`${id}-title`} class="text-h2 lg:col-span-4">{title}</h2>
+      <div class="lg:col-span-8">
+        {items.map((f) => (
+          <details class="faq-item border-b border-line" name={id}>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-medium">
+              <span>{f.data.question}</span>
+              <Icon name="plus" size={22} class="faq-icon shrink-0 transition-transform duration-300" />
+            </summary>
+            <div class="pb-7 pr-10 text-muted">
+              {paragraphs(f.data.answer).map((p) => <p class="mt-3 first:mt-0">{p}</p>)}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+    {schema && <script type="application/ld+json" set:html={json} />}
+  </section>
+)}
+
+<style>
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary:hover { color: var(--c-accent); }
+  .faq-item[open] :global(.faq-icon) { transform: rotate(45deg); }
+
+  /* Smooth open/close where supported; instant elsewhere. */
+  @supports (interpolate-size: allow-keywords) {
+    .faq { interpolate-size: allow-keywords; }
+    .faq-item::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 300ms var(--ease-gallery), content-visibility 300ms allow-discrete;
+    }
+    .faq-item[open]::details-content { block-size: auto; }
+  }
+</style>

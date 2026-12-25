@@ -1,0 +1,5 @@
+{
+  "question": "Do you travel outside [CITY]?",
+  "answer": "[ANSWER] Yes. Travel within [AREA] is included; beyond that, travel costs are quoted up front.",
+  "order": 20
+}

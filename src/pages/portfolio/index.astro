@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Photo from '../../components/Photo.astro';
+import { getStories, getPage, categoryLabel, storyTransition, dateFmt } from '../../lib/content';
+import { abs, businessId } from '../../lib/seo';
+
+const [page, stories] = await Promise.all([getPage('portfolio'), getStories()]);
+const categories = (Object.keys(categoryLabel) as (keyof typeof categoryLabel)[]).filter((c) =>
+  stories.some((s) => s.data.category === c),
+);
+const filters = [{ key: 'all', label: 'All', count: stories.length }].concat(
+  categories.map((c) => ({ key: c, label: categoryLabel[c], count: stories.filter((s) => s.data.category === c).length })),
+);
+---
+
+<BaseLayout
+  title={page.seoTitle ?? page.title}
+  description={page.seoDescription ?? page.intro}
+  og="portfolio"
+  ogAlt={stories[0]?.data.cover.alt}
+  jsonLd={[{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: page.title,
+    url: abs(Astro.site, '/portfolio/'),
+    author: { '@id': businessId(Astro.site) },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: stories.map((st, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(Astro.site, `/portfolio/${st.id}/`), name: st.data.title })),
+    },
+  }]}
+>
+  <header class="container-wide pt-16 pb-12 md:pt-24 md:pb-16">
+    {page.eyebrow && <p class="eyebrow">{page.eyebrow}</p>}
+    <h1 class="mt-5 max-w-[14ch] text-h1">{page.title}</h1>
+    <p class="mt-8 max-w-prose text-lg text-muted">{page.intro}</p>
+
+    <nav class="mt-12" aria-label="Filter stories by category">
+      <ul class="flex flex-wrap gap-2" data-filters>
+        {filters.map((f) => (
+          <li>
+            <a
+              href={f.key === 'all' ? '/portfolio/' : `/portfolio/?cat=${f.key}`}
+              data-filter={f.key}
+              class="filter-chip"
+              aria-current={f.key === 'all' ? 'true' : undefined}
+            >
+              {f.label} <span class="text-muted tabular-nums">{f.count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <p class="sr-only" role="status" aria-live="polite" data-filter-status></p>
+  </header>
+
+  <section class="container-wide" aria-label="Stories">
+    <ul class="pf-grid" data-portfolio-grid>
+      {stories.map((story, i) => (
+        <li class="pf-item" data-cat={story.data.category}>
+          <a href={`/portfolio/${story.id}/`} class="group block">
+            <Photo
+              src={story.data.cover.src}
+              alt={story.data.cover.alt}
+              aspect="css"
+              widths={[360, 540, 720, 960, 1280, 1600]}
+              sizes="(min-width: 768px) 55vw, 92vw"
+              priority={i === 0}
+              cursor
+              transitionName={storyTransition(story.id)}
+              imgClass="transition-transform duration-700 ease-[var(--ease-gallery)] group-hover:scale-[1.03]"
+            />
+            <div class="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h2 class="text-h3">{story.data.title}</h2>
+              <p class="eyebrow">{categoryLabel[story.data.category]}</p>
+            </div>
+            <p class="mt-1 text-sm text-muted">{story.data.location} · {dateFmt.format(story.data.date)}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="py-24 text-center text-muted" data-empty hidden>No stories in this category yet.</p>
+  </section>
+
+  <!-- Inline so a ?cat= URL is filtered before first paint (no flash). -->
+  <script is:inline>
+    (() => {
+      const grid = document.querySelector('[data-portfolio-grid]');
+      const chips = [...document.querySelectorAll('[data-filter]')];
+      const status = document.querySelector('[data-filter-status]');
+      const empty = document.querySelector('[data-empty]');
+      const valid = chips.map((c) => c.dataset.filter);
+      const apply = (cat, announce) => {
+        if (!valid.includes(cat)) cat = 'all';
+        let shown = 0;
+        for (const li of grid.children) {
+          const show = cat === 'all' || li.dataset.cat === cat;
+          li.hidden = !show;
+          if (show) shown++;
+        }
+        chips.forEach((c) => (c.dataset.filter === cat ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
+        empty.hidden = shown > 0;
+        if (announce) status.textContent = `Showing ${shown} ${shown === 1 ? 'story' : 'stories'}`;
+      };
+      apply(new URLSearchParams(location.search).get('cat') || 'all', false);
+      chips.forEach((chip) =>
+        chip.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+          e.preventDefault();
+          const cat = chip.dataset.filter;
+          history.replaceState(null, '', cat === 'all' ? location.pathname : `?cat=${cat}`);
+          const run = () => apply(cat, true);
+          document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? document.startViewTransition(run)
+            : run();
+        }),
+      );
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    font-size: var(--text-sm);
+    transition: background-color 200ms, color 200ms, border-color 200ms;
+  }
+  .filter-chip:hover { border-color: var(--c-fg); }
+  .filter-chip[aria-current] {
+    background: var(--c-fg);
+    border-color: var(--c-fg);
+    color: var(--c-bg);
+  }
+  .filter-chip[aria-current] span { color: inherit; opacity: 0.7; }
+
+  /* Asymmetric editorial grid. Pattern repeats every 4 visible stories and
+     keeps source order, so keyboard and screen-reader order match the layout. */
+  .pf-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    row-gap: 3.5rem;
+  }
+  .pf-item :global(.photo) { aspect-ratio: 4 / 5; }
+  .pf-item:nth-child(3n + 1 of :not([hidden])) :global(.photo) { aspect-ratio: 3 / 2; }
+
+  @media (min-width: 768px) {
+    .pf-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(1.5rem, 3vw, 3rem);
+      row-gap: clamp(4rem, 8vw, 8rem);
+    }
+    .pf-item:nth-child(4n + 1 of :not([hidden])) { grid-column: 1 / span 7; }
+    .pf-item:nth-child(4n + 2 of :not([hidden])) { grid-column: 9 / span 4; margin-top: clamp(4rem, 12vw, 12rem); }
+    .pf-item:nth-child(4n + 3 of :not([hidden])) { grid-column: 2 / span 4; }
+    .pf-item:nth-child(4n + 4 of :not([hidden])) { grid-column: 7 / span 6; margin-top: clamp(3rem, 8vw, 8rem); }
+
+    .pf-item:nth-child(4n + 1 of :not([hidden])) :global(.photo),
+    .pf-item:nth-child(4n + 4 of :not([hidden])) :global(.photo) { aspect-ratio: 4 / 3; }
+    .pf-item:nth-child(4n + 2 of :not([hidden])) :global(.photo),
+    .pf-item:nth-child(4n + 3 of :not([hidden])) :global(.photo) { aspect-ratio: 4 / 5; }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .pf-item {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+    }
+  }
+</style>

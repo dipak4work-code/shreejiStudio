@@ -1,0 +1,90 @@
+---
+/**
+ * Accessible testimonials carousel — no autoplay. Swipe/scroll natively,
+ * or use the previous/next buttons. Position is announced politely.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Icon from '../Icon.astro';
+
+interface Props { title: string; items: CollectionEntry<'testimonials'>[] }
+const { title, items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <section class="container-content py-section" aria-labelledby="testimonials-title" aria-roledescription="carousel" data-carousel>
+    <h2 id="testimonials-title" class="eyebrow text-center">{title}</h2>
+
+    <div class="carousel-track mt-10" id="testimonial-track" tabindex="0" role="region" aria-label={`${title}: use arrow keys or the buttons below to move between quotes`}>
+      {items.map((t, i) => (
+        <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`}>
+          <figure class="mx-auto max-w-4xl text-center">
+            <blockquote class="font-display text-h3 italic leading-snug">“{t.data.quote}”</blockquote>
+            <figcaption class="mt-8 text-sm">
+              <span class="font-medium">{t.data.name}</span>
+              {t.data.context && <span class="text-muted"> · {t.data.context}</span>}
+            </figcaption>
+          </figure>
+        </div>
+      ))}
+    </div>
+
+    {items.length > 1 && (
+      <div class="mt-10 flex items-center justify-center gap-4">
+        <button type="button" class="round-btn" data-prev aria-controls="testimonial-track" aria-label="Previous testimonial">
+          <Icon name="arrowLeft" />
+        </button>
+        <p class="min-w-16 text-center text-sm tabular-nums text-muted" aria-live="polite" data-status>1 / {items.length}</p>
+        <button type="button" class="round-btn" data-next aria-controls="testimonial-track" aria-label="Next testimonial">
+          <Icon name="arrowRight" />
+        </button>
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .carousel-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .carousel-track::-webkit-scrollbar { display: none; }
+  .carousel-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    padding-inline: 0.5rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('.carousel-track')!;
+    const slides = [...track.children] as HTMLElement[];
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-next]');
+    const status = root.querySelector<HTMLElement>('[data-status]');
+    if (!prev || !next) return;
+    const clamp = (i: number) => Math.max(0, Math.min(slides.length - 1, i));
+    let index = 0;
+    const set = (i: number) => {
+      index = clamp(i);
+      prev.disabled = index === 0;
+      next.disabled = index === slides.length - 1;
+      if (status) status.textContent = `${index + 1} / ${slides.length}`;
+    };
+    const go = (i: number) => track.scrollTo({ left: slides[clamp(i)].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+    prev.addEventListener('click', () => go(index - 1));
+    next.addEventListener('click', () => go(index + 1));
+    let t: number | undefined;
+    track.addEventListener('scroll', () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => set(Math.round(track.scrollLeft / track.clientWidth)), 60);
+    }, { passive: true });
+    set(0);
+  });
+</script>
+
+<style>
+  .carousel-track:focus-visible { outline-offset: 4px; }
+</style>

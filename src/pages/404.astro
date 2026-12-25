@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="container-wide py-section">
+    <p class="eyebrow">Error 404</p>
+    <h1 class="mt-6 text-display max-w-[12ch]">This frame is empty.</h1>
+    <p class="mt-8 max-w-prose text-lg text-muted">The page may have moved, or the link may be mistyped. Try the portfolio, or get in touch and we will help.</p>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="/portfolio/" class="btn btn-primary">View the portfolio</a>
+      <a href="/" class="btn btn-ghost">Back to home</a>
+    </div>
+  </section>
+</BaseLayout>
